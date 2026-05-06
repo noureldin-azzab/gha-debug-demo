@@ -10,15 +10,30 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: checkout_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d checkout_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
     env:
       NODE_ENV: test
       APP_REGION: us-east-1
+      PAYMENT_API_KEY: sk_test_ci_dummy
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/checkout_test
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: 18
+          node-version: 20
           cache: npm
       - run: npm ci
       - run: npm run test:ci
